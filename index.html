@@ -3,529 +3,436 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Brangko Hacker - Retro Shooter</title>
+    <title>ADOBET88 - Ultimate Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+        /* --- CORE VARIABLES --- */
+        :root {
+            --primary: #f43f5e;
+            --primary-dark: #e11d48;
+            --accent: #fbbf24;
+            --bg-dark: #020617;
+            --glass-surface: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-shadow: 0 0 10px rgba(244, 63, 94, 0.5), 0 0 20px rgba(244, 63, 94, 0.3);
+        }
 
         body {
-            margin: 0;
-            overflow: hidden;
-            background-color: #050505;
-            color: #00ff00;
-            font-family: 'VT323', monospace;
-            touch-action: none; /* Mencegah zoom/scroll pada mobile */
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        #gameContainer {
+        /* --- CINEMATIC BACKGROUND --- */
+        .cinematic-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: radial-gradient(circle at 15% 50%, #1e1b4b 0%, #020617 40%),
+                        radial-gradient(circle at 85% 30%, #312e81 0%, #020617 40%);
+        }
+        
+        /* Subtle Noise Texture for realism */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* --- GLASSMORPHISM SYSTEM --- */
+        .glass {
+            background: var(--glass-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-card {
+            @apply glass rounded-2xl transition-all duration-300;
+        }
+        .glass-card:hover {
+            border-color: rgba(244, 63, 94, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(244, 63, 94, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* --- ANIMATIONS & EFFECTS --- */
+        /* Smooth infinite scroll for providers */
+        .scroll-container {
+            mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+        }
+        .scroll-content {
+            display: flex;
+            gap: 2rem;
+            animation: infiniteScroll 20s linear infinite;
+            width: max-content;
+        }
+        @keyframes infiniteScroll {
+            to { transform: translateX(-50%); }
+        }
+
+        /* Neon Pulse */
+        @keyframes neonPulse {
+            0%, 100% { box-shadow: 0 0 5px var(--primary), inset 0 0 5px var(--primary); border-color: var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), inset 0 0 10px var(--primary); border-color: #ff99aa; }
+        }
+        .active-neon {
+            animation: neonPulse 2s infinite;
+        }
+
+        /* Button Glow */
+        .btn-premium {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
             position: relative;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-
-        canvas {
-            background: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
-            border: 2px solid #333;
-        }
-
-        /* UI Overlays */
-        #uiLayer {
+        .btn-premium::before {
+            content: '';
             position: absolute;
-            top: 0;
-            left: 0;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .btn-premium:hover::before { left: 100%; }
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.6);
+        }
+
+        /* Running Text */
+        .ticker-wrap {
             width: 100%;
-            height: 100%;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-            box-sizing: border-box;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
         }
 
-        .hud-text {
-            font-size: 24px;
-            text-shadow: 0 0 5px #00ff00;
-        }
-
-        #startScreen, #gameOverScreen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-            pointer-events: auto;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 60px;
-            margin: 0 0 10px 0;
-            color: #00ff00;
-            text-shadow: 2px 2px 0px #003300, 0 0 15px #00ff00;
-            letter-spacing: 5px;
-            line-height: 1;
-        }
-
-        h2 {
-            font-size: 30px;
-            color: #fff;
-            margin-bottom: 30px;
-        }
-
-        .btn {
-            background: transparent;
-            color: #00ff00;
-            border: 2px solid #00ff00;
-            padding: 15px 40px;
-            font-family: 'VT323', monospace;
-            font-size: 28px;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-transform: uppercase;
-            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
-        }
-
-        .btn:hover {
-            background: #00ff00;
-            color: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 1);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Scanline effect */
-        .scanlines {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(
-                to bottom,
-                rgba(255,255,255,0),
-                rgba(255,255,255,0) 50%,
-                rgba(0,0,0,0.2) 50%,
-                rgba(0,0,0,0.2)
-            );
-            background-size: 100% 4px;
-            pointer-events: none;
-            z-index: 5;
-        }
-
-        /* Responsive Text */
-        @media (max-width: 600px) {
-            h1 { font-size: 40px; }
-            .btn { padding: 10px 30px; font-size: 24px; }
-        }
+        /* Hide Scrollbar */
+        .hide-scroll::-webkit-scrollbar { display: none; }
     </style>
 </head>
-<body>
+<body class="pb-28 md:pb-10">
 
-<div id="gameContainer">
-    <canvas id="gameCanvas"></canvas>
-    
-    <div class="scanlines"></div>
+    <div class="cinematic-bg"></div>
+    <div class="noise-overlay"></div>
 
-    <!-- HUD -->
-    <div id="uiLayer">
-        <div class="hud-text">SKOR: <span id="scoreDisplay">0</span></div>
-        <div class="hud-text">DARAH: <span id="healthDisplay">100%</span></div>
+    <!-- TOP TICKER: LIVE TRANSACTIONS -->
+    <div class="bg-[#0f172a]/90 text-[10px] py-1.5 border-b border-white/5 backdrop-blur-md sticky top-0 z-50">
+        <div class="ticker-wrap">
+            <div class="ticker font-mono flex gap-8 items-center">
+                <span class="text-green-400">⚡ DEPOSIT: IDR 250.000 (Agus***)</span>
+                <span class="text-yellow-400">🏆 JACKPOT: IDR 12.500.000 (Gates of Olympus)</span>
+                <span class="text-rose-400">🔥 WITHDRAW: IDR 5.000.000 (Siti***)</span>
+                <span class="text-blue-400">⚽ PARLAY WIN: IDR 3.200.000 (Budi***)</span>
+                <span class="text-green-400">⚡ DEPOSIT: IDR 1.000.000 (Rian***)</span>
+                 <span class="text-yellow-400">🏆 MAXWIN: IDR 55.000.000 (Starlight Princess)</span>
+            </div>
+        </div>
     </div>
 
-    <!-- Start Screen -->
-    <div id="startScreen">
-        <h1>BRANGKO<br>HACKER</h1>
-        <p style="color: #aaa; margin-bottom: 20px;">DEFEND THE SYSTEM</p>
-        <button class="btn" onclick="startGame()">MULAI MISI</button>
-        <p style="margin-top: 20px; font-size: 18px; color: #888;">
-            PC: Panah / Mouse<br>
-            HP: Sentuh & Geser
-        </p>
-    </div>
+    <!-- HEADER -->
+    <header class="glass sticky top-8 z-40 mx-4 mt-2 rounded-2xl px-4 py-3 shadow-2xl border-white/10">
+        <div class="flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center gap-2 group cursor-pointer">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center shadow-[0_0_15px_rgba(244,63,94,0.6)] group-hover:scale-110 transition duration-300">
+                    <i class="fas fa-crown text-white text-sm animate-pulse"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="font-black text-xl tracking-tighter italic text-white">ADOBET<span class="text-rose-500">88</span></div>
+                    <div class="text-[8px] text-gray-400 tracking-widest uppercase">Official Partner</div>
+                </div>
+            </div>
 
-    <!-- Game Over Screen -->
-    <div id="gameOverScreen" class="hidden">
-        <h1 style="color: #ff0000; text-shadow: 0 0 15px red;">SYSTEM FAILURE</h1>
-        <h2>SKOR AKHIR: <span id="finalScore">0</span></h2>
-        <button class="btn" style="border-color: red; color: red;" onclick="resetGame()">REBOOT SYSTEM</button>
-    </div>
-</div>
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex gap-6 items-center">
+                <a href="https://indo.skin/adobet88/" class="text-xs font-bold uppercase tracking-wide text-white hover:text-rose-500 transition">Home</a>
+                <a href="#" class="text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition">Sports</a>
+                <a href="#" class="text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition">Slots</a>
+                <a href="#" class="text-xs font-bold uppercase tracking-wide text-gray-400 hover:text-white transition">Live Casino</a>
+                <div class="h-6 w-[1px] bg-white/10 mx-2"></div>
+                <a href="https://indo.skin/adobet88/" class="px-6 py-2 rounded-full text-xs font-bold border border-white/20 hover:bg-white/5 transition">Masuk</a>
+                <a href="https://indo.skin/adobet88/" class="btn-premium px-6 py-2 rounded-full text-white text-xs font-bold shadow-lg">Daftar VIP</a>
+            </nav>
 
-<script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    
-    // Game State
-    let gameRunning = false;
-    let score = 0;
-    let frames = 0;
-    let width, height;
+            <!-- Mobile Auth Buttons -->
+            <div class="md:hidden flex gap-2">
+                 <a href="https://indo.skin/adobet88/" class="px-3 py-1.5 rounded-lg text-[10px] font-bold border border-rose-500/30 text-rose-400 bg-rose-500/5">
+                    Masuk
+                </a>
+                <a href="https://indo.skin/adobet88/" class="btn-premium px-3 py-1.5 rounded-lg text-white text-[10px] font-bold shadow-sm">
+                    Daftar
+                </a>
+            </div>
+        </div>
+    </header>
 
-    // Assets & Inputs
-    const input = { left: false, right: false, shoot: false, x: null };
-    
-    // Entities
-    let player;
-    let bullets = [];
-    let enemies = [];
-    let particles = [];
-    let stars = []; // Background effect
-
-    // --- Setup & Resize ---
-    function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
+    <!-- MAIN CONTENT -->
+    <main class="max-w-7xl mx-auto px-4 pt-6 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
         
-        // Reset stars on resize
-        stars = [];
-        for(let i=0; i<100; i++) {
-            stars.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                speed: Math.random() * 2 + 0.5,
-                char: Math.random() > 0.5 ? '1' : '0',
-                opacity: Math.random()
-            });
-        }
-    }
-    window.addEventListener('resize', resize);
-    resize();
+        <!-- LEFT: HERO CAROUSEL -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            <!-- Hero Image with Neon Border -->
+            <div class="relative group rounded-2xl p-[1px] bg-gradient-to-br from-rose-500 via-purple-500 to-blue-500 shadow-[0_0_30px_rgba(244,63,94,0.3)]">
+                <div class="relative rounded-2xl overflow-hidden aspect-video bg-black">
+                    <!-- Live Stats Overlay -->
+                    <div class="absolute top-4 left-4 z-20 flex flex-wrap gap-2">
+                         <div class="bg-red-600/90 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded flex items-center gap-1.5 shadow-lg animate-pulse">
+                            <i class="fas fa-circle text-[6px] text-white"></i> LIVE
+                        </div>
+                        <div class="bg-black/60 backdrop-blur border border-white/10 text-white text-[10px] font-bold px-3 py-1 rounded flex items-center gap-1.5">
+                             <i class="fas fa-users text-rose-400"></i> 4.2k Online
+                        </div>
+                    </div>
 
-    // --- Classes ---
+                    <!-- Main Image -->
+                    <img id="heroImage" src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=2071&auto=format&fit=crop" 
+                         class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition duration-1000 ease-out">
+                    
+                    <!-- Gradient Mesh Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#020617]/80 via-transparent to-transparent opacity-60"></div>
 
-    class Player {
-        constructor() {
-            this.width = 40;
-            this.height = 50;
-            this.x = width / 2 - this.width / 2;
-            this.y = height - 100;
-            this.speed = 8;
-            this.color = '#00ff00';
-            this.health = 100;
-            this.lastShot = 0;
-        }
+                    <!-- Text Content -->
+                    <div class="absolute bottom-0 left-0 w-full p-6 md:p-10 z-20">
+                        <div class="flex items-center gap-2 mb-2">
+                             <span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-400 text-[9px] font-bold uppercase tracking-wider">Exclusive</span>
+                             <span class="text-[9px] text-gray-400 uppercase tracking-widest font-bold">New Arrival</span>
+                        </div>
+                        <h1 class="text-4xl md:text-6xl font-black text-white italic uppercase leading-none drop-shadow-2xl mb-2">
+                            OLYMPUS <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">MAXWIN</span>
+                        </h1>
+                        <p class="text-gray-300 text-xs md:text-sm max-w-lg line-clamp-2 leading-relaxed mb-4">
+                            Rasakan sensasi petir kakek zeus dengan RTP tertinggi hari ini 98.5%. Deposit sekarang dan dapatkan bonus new member!
+                        </p>
+                        <div class="flex gap-3">
+                            <a href="https://indo.skin/adobet88/" class="btn-premium px-6 py-2.5 rounded-lg text-white text-xs font-bold flex items-center gap-2">
+                                <i class="fas fa-play"></i> MAIN SEKARANG
+                            </a>
+                        </div>
+                    </div>
 
-        update() {
-            // Keyboard Movement
-            if (input.left && this.x > 0) this.x -= this.speed;
-            if (input.right && this.x < width - this.width) this.x += this.speed;
+                     <!-- Arrows -->
+                    <button onclick="prevSlide()" class="absolute top-1/2 left-4 -translate-y-1/2 w-10 h-10 rounded-full bg-white/5 hover:bg-rose-600 border border-white/10 flex items-center justify-center text-white transition backdrop-blur-sm z-30">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button onclick="nextSlide()" class="absolute top-1/2 right-4 -translate-y-1/2 w-10 h-10 rounded-full bg-white/5 hover:bg-rose-600 border border-white/10 flex items-center justify-center text-white transition backdrop-blur-sm z-30">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
 
-            // Touch/Mouse Follow Movement
-            if (input.x !== null) {
-                // Smooth follow
-                let targetX = input.x - (this.width / 2);
-                let diff = targetX - this.x;
-                if (Math.abs(diff) > 2) {
-                    this.x += diff * 0.2; // Easing factor
-                }
+            <!-- Provider Slider (Auto Scroll) -->
+            <div class="glass-card p-4 overflow-hidden relative">
+                <div class="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#1e293b] to-transparent z-10"></div>
+                <div class="absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#1e293b] to-transparent z-10"></div>
                 
-                // Clamp to screen
-                if (this.x < 0) this.x = 0;
-                if (this.x > width - this.width) this.x = width - this.width;
-            }
+                <div class="scroll-container">
+                    <div class="scroll-content flex items-center">
+                        <!-- Simulated Logos with Text/Icon -->
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-bolt text-yellow-500 text-xl"></i> <span class="font-black text-lg">PRAGMATIC</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-gem text-purple-500 text-xl"></i> <span class="font-black text-lg">PG SOFT</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-gamepad text-blue-500 text-xl"></i> <span class="font-black text-lg">HABANERO</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-dice text-red-500 text-xl"></i> <span class="font-black text-lg">MICROGAMING</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-futbol text-green-500 text-xl"></i> <span class="font-black text-lg">SBOBET</span>
+                        </div>
+                         <!-- Duplicate for infinite loop -->
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-bolt text-yellow-500 text-xl"></i> <span class="font-black text-lg">PRAGMATIC</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-gem text-purple-500 text-xl"></i> <span class="font-black text-lg">PG SOFT</span>
+                        </div>
+                        <div class="flex items-center gap-2 opacity-50 hover:opacity-100 transition px-4 grayscale hover:grayscale-0">
+                            <i class="fas fa-gamepad text-blue-500 text-xl"></i> <span class="font-black text-lg">HABANERO</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-            // Auto shoot
-            if (frames - this.lastShot > 15) {
-                this.shoot();
-                this.lastShot = frames;
-            }
-        }
-
-        shoot() {
-            bullets.push(new Bullet(this.x + this.width / 2, this.y));
-        }
-
-        draw() {
-            ctx.fillStyle = this.color;
-            // Draw a retro ship shape (triangle)
-            ctx.beginPath();
-            ctx.moveTo(this.x + this.width/2, this.y);
-            ctx.lineTo(this.x + this.width, this.y + this.height);
-            ctx.lineTo(this.x + this.width/2, this.y + this.height - 15);
-            ctx.lineTo(this.x, this.y + this.height);
-            ctx.closePath();
-            ctx.fill();
-
-            // Engine flame
-            if (gameRunning) {
-                ctx.fillStyle = `rgba(0, 255, 0, ${Math.random()})`;
-                ctx.beginPath();
-                ctx.moveTo(this.x + this.width/2 - 5, this.y + this.height - 5);
-                ctx.lineTo(this.x + this.width/2 + 5, this.y + this.height - 5);
-                ctx.lineTo(this.x + this.width/2, this.y + this.height + 15 + Math.random() * 10);
-                ctx.fill();
-            }
-        }
-    }
-
-    class Bullet {
-        constructor(x, y) {
-            this.x = x;
-            this.y = y;
-            this.radius = 3;
-            this.speed = 15;
-            this.color = '#fff';
-        }
-
-        update() {
-            this.y -= this.speed;
-        }
-
-        draw() {
-            ctx.fillStyle = this.color;
-            ctx.fillRect(this.x - 2, this.y, 4, 15);
-        }
-    }
-
-    class Enemy {
-        constructor() {
-            this.width = 40;
-            this.height = 40;
-            this.x = Math.random() * (width - this.width);
-            this.y = -50;
-            this.speed = Math.random() * 3 + 2 + (score / 500); // Get faster as score increases
-            this.color = '#ff0000';
-            this.type = Math.random() > 0.8 ? 'hacker' : 'bug';
-        }
-
-        update() {
-            this.y += this.speed;
-            // Simple wobble
-            this.x += Math.sin(this.y * 0.05) * 2;
-        }
-
-        draw() {
-            ctx.fillStyle = this.color;
-            if (this.type === 'bug') {
-                // Bug shape
-                ctx.fillRect(this.x, this.y, this.width, this.height);
-                ctx.fillStyle = '#000';
-                ctx.fillRect(this.x + 5, this.y + 10, 10, 10);
-                ctx.fillRect(this.x + 25, this.y + 10, 10, 10);
-            } else {
-                // Diamond shape
-                ctx.beginPath();
-                ctx.moveTo(this.x + this.width/2, this.y);
-                ctx.lineTo(this.x + this.width, this.y + this.height/2);
-                ctx.lineTo(this.x + this.width/2, this.y + this.height);
-                ctx.lineTo(this.x, this.y + this.height/2);
-                ctx.closePath();
-                ctx.fill();
-            }
-        }
-    }
-
-    class Particle {
-        constructor(x, y, color) {
-            this.x = x;
-            this.y = y;
-            this.size = Math.random() * 5 + 2;
-            this.speedX = Math.random() * 6 - 3;
-            this.speedY = Math.random() * 6 - 3;
-            this.color = color;
-            this.life = 1.0;
-        }
-
-        update() {
-            this.x += this.speedX;
-            this.y += this.speedY;
-            this.life -= 0.05;
-        }
-
-        draw() {
-            ctx.fillStyle = this.color;
-            ctx.globalAlpha = this.life;
-            ctx.fillRect(this.x, this.y, this.size, this.size);
-            ctx.globalAlpha = 1.0;
-        }
-    }
-
-    // --- Input Handling ---
-
-    window.addEventListener('keydown', e => {
-        if (e.code === 'ArrowLeft') input.left = true;
-        if (e.code === 'ArrowRight') input.right = true;
-    });
-
-    window.addEventListener('keyup', e => {
-        if (e.code === 'ArrowLeft') input.left = false;
-        if (e.code === 'ArrowRight') input.right = false;
-    });
-
-    // Touch/Mouse for Mobile & Desktop
-    const updateInputPos = (clientX) => {
-        input.x = clientX;
-    };
-
-    canvas.addEventListener('mousemove', e => updateInputPos(e.clientX));
-    canvas.addEventListener('touchmove', e => {
-        e.preventDefault();
-        updateInputPos(e.touches[0].clientX);
-    }, { passive: false });
-    
-    canvas.addEventListener('touchstart', e => {
-        // e.preventDefault();
-        updateInputPos(e.touches[0].clientX);
-    }, { passive: false });
-
-    // --- Core Logic ---
-
-    function init() {
-        player = new Player();
-        bullets = [];
-        enemies = [];
-        particles = [];
-        score = 0;
-        frames = 0;
-        document.getElementById('scoreDisplay').innerText = '0';
-        document.getElementById('healthDisplay').innerText = '100%';
-    }
-
-    function spawnEnemy() {
-        if (frames % 60 === 0) { // Every second roughly
-            enemies.push(new Enemy());
-        }
-    }
-
-    function createExplosion(x, y, color) {
-        for (let i = 0; i < 10; i++) {
-            particles.push(new Particle(x, y, color));
-        }
-    }
-
-    function checkCollisions() {
-        // Bullets hit Enemies
-        bullets.forEach((bullet, bIndex) => {
-            enemies.forEach((enemy, eIndex) => {
-                const dist = Math.hypot(bullet.x - (enemy.x + enemy.width/2), bullet.y - (enemy.y + enemy.height/2));
-                
-                if (dist < enemy.width/2 + bullet.radius) {
-                    // Hit!
-                    createExplosion(enemy.x + enemy.width/2, enemy.y + enemy.height/2, '#ff0000');
-                    enemies.splice(eIndex, 1);
-                    bullets.splice(bIndex, 1);
-                    score += 100;
-                    document.getElementById('scoreDisplay').innerText = score;
-                }
-            });
-        });
-
-        // Enemies hit Player
-        enemies.forEach((enemy, index) => {
-            const dist = Math.hypot(player.x + player.width/2 - (enemy.x + enemy.width/2), player.y + player.height/2 - (enemy.y + enemy.height/2));
+        <!-- RIGHT: LOGIN & PROMO PANEL -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
             
-            if (dist < (player.width + enemy.width) / 2.5) {
-                createExplosion(player.x, player.y, '#00ff00');
-                enemies.splice(index, 1);
-                player.health -= 25;
+            <!-- VIP Card -->
+            <div class="glass-card p-6 relative overflow-hidden border-t border-rose-500/50">
+                <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <i class="fas fa-crown text-8xl text-white transform rotate-12"></i>
+                </div>
                 
-                // Shake effect
-                canvas.style.transform = `translate(${Math.random()*10-5}px, ${Math.random()*10-5}px)`;
-                setTimeout(() => canvas.style.transform = 'none', 100);
+                <div class="relative z-10 text-center">
+                    <div class="inline-block p-1 rounded-full border border-rose-500/30 bg-rose-500/10 mb-3">
+                         <div class="w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 to-purple-600 flex items-center justify-center shadow-lg mx-auto">
+                            <i class="fas fa-user-astronaut text-2xl text-white"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-xl font-bold text-white">Welcome, Player!</h2>
+                    <p class="text-xs text-gray-400 mb-6">Login untuk akses fitur VIP & RTP Live.</p>
 
-                if (player.health <= 0) {
-                    player.health = 0;
-                    gameOver();
-                }
-                document.getElementById('healthDisplay').innerText = player.health + '%';
+                    <form onsubmit="event.preventDefault(); window.location.href='https://indo.skin/adobet88/'" class="space-y-3">
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                            <input type="text" placeholder="Username" class="w-full bg-[#020617]/50 border border-white/10 rounded-lg py-3 pl-9 pr-3 text-xs text-white focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 transition">
+                        </div>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+                            <input type="password" placeholder="Password" class="w-full bg-[#020617]/50 border border-white/10 rounded-lg py-3 pl-9 pr-3 text-xs text-white focus:border-rose-500 focus:outline-none focus:ring-1 focus:ring-rose-500 transition">
+                        </div>
+                        <button class="btn-premium w-full py-3 rounded-lg text-xs font-bold tracking-wide shadow-lg mt-2">
+                            MASUK SEKARANG
+                        </button>
+                    </form>
+                    
+                    <div class="mt-4 pt-4 border-t border-white/5 flex justify-between text-[10px] text-gray-400">
+                        <a href="#" class="hover:text-rose-400 transition">Lupa Password?</a>
+                        <a href="https://indo.skin/adobet88/" class="hover:text-rose-400 transition">Buat Akun Baru</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promo List (Vertical) -->
+            <div class="flex flex-col gap-3">
+                 <div class="glass-card p-3 flex gap-3 items-center hover:bg-white/5 cursor-pointer transition group">
+                    <div class="w-12 h-12 rounded-lg bg-yellow-500/20 flex items-center justify-center shrink-0 border border-yellow-500/20 group-hover:border-yellow-500/50 transition">
+                        <i class="fas fa-percentage text-yellow-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-yellow-500 font-bold uppercase">Hot Promo</div>
+                        <h4 class="text-sm font-bold text-white leading-tight">Bonus New Member 100%</h4>
+                    </div>
+                    <i class="fas fa-chevron-right ml-auto text-gray-600 text-xs"></i>
+                </div>
+
+                <div class="glass-card p-3 flex gap-3 items-center hover:bg-white/5 cursor-pointer transition group">
+                    <div class="w-12 h-12 rounded-lg bg-blue-500/20 flex items-center justify-center shrink-0 border border-blue-500/20 group-hover:border-blue-500/50 transition">
+                        <i class="fas fa-gift text-blue-500 text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-blue-500 font-bold uppercase">Daily Rewards</div>
+                        <h4 class="text-sm font-bold text-white leading-tight">Absensi Harian IDR 50k</h4>
+                    </div>
+                    <i class="fas fa-chevron-right ml-auto text-gray-600 text-xs"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FLOATING MOBILE NAVIGATION (IOS STYLE) -->
+    <div class="md:hidden fixed bottom-6 left-4 right-4 z-50">
+        <div class="glass rounded-2xl px-2 py-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.8)] border border-white/10 flex justify-around items-end relative">
+            
+            <a href="#" class="flex flex-col items-center gap-1 w-12 text-rose-500 transition active:scale-90">
+                <i class="fas fa-home text-lg"></i>
+                <span class="text-[9px] font-bold">Home</span>
+            </a>
+            
+            <a href="#" class="flex flex-col items-center gap-1 w-12 text-gray-400 hover:text-white transition active:scale-90">
+                <i class="fas fa-bolt text-lg"></i>
+                <span class="text-[9px] font-medium">RTP</span>
+            </a>
+
+            <!-- Floating Center Button Area -->
+            <div class="relative w-16 flex justify-center">
+                <a href="https://indo.skin/adobet88/" class="absolute -top-8 w-14 h-14 rounded-full btn-premium flex items-center justify-center shadow-[0_0_20px_rgba(244,63,94,0.4)] border-4 border-[#0f172a] transform transition active:scale-95">
+                    <i class="fas fa-wallet text-xl text-white"></i>
+                </a>
+                 <span class="text-[9px] font-bold text-white mt-8 opacity-0">.</span> <!-- Spacer -->
+            </div>
+
+            <a href="#" class="flex flex-col items-center gap-1 w-12 text-gray-400 hover:text-white transition active:scale-90">
+                <i class="fas fa-tags text-lg"></i>
+                <span class="text-[9px] font-medium">Promo</span>
+            </a>
+            
+            <a href="#" class="flex flex-col items-center gap-1 w-12 text-gray-400 hover:text-white transition active:scale-90">
+                <i class="fas fa-comment-dots text-lg"></i>
+                <span class="text-[9px] font-medium">Chat</span>
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        // Hero Slider Logic
+        const slides = [
+            {
+                img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=2071&auto=format&fit=crop",
+                title: "OLYMPUS MAXWIN",
+                desc: "Rasakan sensasi petir kakek zeus dengan RTP tertinggi hari ini 98.5%."
+            },
+            {
+                img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop",
+                title: "PARLAY MALAM INI",
+                desc: "Dukung tim favoritmu dan menangkan hadiah jutaan rupiah di SBOBET."
+            },
+            {
+                img: "https://images.unsplash.com/photo-1596838132731-3301c3fd4317?q=80&w=2070&auto=format&fit=crop",
+                title: "LIVE CASINO VIP",
+                desc: "Dealer cantik siap menemani permainan Baccarat & Roulette anda 24 jam."
             }
-        });
-    }
+        ];
+        
+        let currentSlide = 0;
+        const heroImg = document.getElementById('heroImage');
+        const titleEl = document.querySelector('h1');
+        const descEl = document.querySelector('p.max-w-lg');
 
-    function drawBackground() {
-        // Hacker Rain Effect
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'; // Trail effect
-        ctx.fillRect(0, 0, width, height);
+        function updateSlide() {
+            // Fade out
+            heroImg.style.opacity = '0.4';
+            
+            setTimeout(() => {
+                const s = slides[currentSlide];
+                heroImg.src = s.img;
+                // Simple text update simulation
+                if(currentSlide === 0) titleEl.innerHTML = `OLYMPUS <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-600">MAXWIN</span>`;
+                else titleEl.innerText = s.title;
+                descEl.innerText = s.desc;
+                
+                // Fade in
+                heroImg.style.opacity = '0.8';
+            }, 300);
+        }
 
-        ctx.fillStyle = '#003300';
-        ctx.font = '15px monospace';
-        stars.forEach(star => {
-            ctx.fillStyle = `rgba(0, 255, 0, ${star.opacity})`;
-            ctx.fillText(star.char, star.x, star.y);
-            star.y += star.speed;
-            if (star.y > height) {
-                star.y = 0;
-                star.x = Math.random() * width;
-            }
-        });
-    }
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            updateSlide();
+        }
 
-    function loop() {
-        if (!gameRunning) return;
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            updateSlide();
+        }
 
-        ctx.clearRect(0, 0, width, height);
-        drawBackground();
-
-        // Update & Draw Player
-        player.update();
-        player.draw();
-
-        // Handle Bullets
-        bullets.forEach((bullet, index) => {
-            bullet.update();
-            bullet.draw();
-            if (bullet.y < 0) bullets.splice(index, 1);
-        });
-
-        // Handle Enemies
-        spawnEnemy();
-        enemies.forEach((enemy, index) => {
-            enemy.update();
-            enemy.draw();
-            if (enemy.y > height) {
-                enemies.splice(index, 1);
-                score -= 10; // Penalty for missing
-                if (score < 0) score = 0;
-                document.getElementById('scoreDisplay').innerText = score;
-            }
-        });
-
-        // Handle Particles
-        particles.forEach((p, index) => {
-            p.update();
-            p.draw();
-            if (p.life <= 0) particles.splice(index, 1);
-        });
-
-        checkCollisions();
-        frames++;
-        requestAnimationFrame(loop);
-    }
-
-    // --- Game Flow ---
-
-    function startGame() {
-        document.getElementById('startScreen').classList.add('hidden');
-        document.getElementById('gameOverScreen').classList.add('hidden');
-        gameRunning = true;
-        init();
-        loop();
-    }
-
-    function gameOver() {
-        gameRunning = false;
-        document.getElementById('finalScore').innerText = score;
-        document.getElementById('gameOverScreen').classList.remove('hidden');
-    }
-
-    function resetGame() {
-        startGame();
-    }
-
-</script>
+        // Auto slide
+        setInterval(nextSlide, 6000);
+    </script>
 </body>
 </html>
